@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   --bg: #f4f4f9;
   --surface: #ffffff;
@@ -22,8 +22,24 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0b12;
+  --surface: #15151f;
+  --surface-2: #1d1d2a;
+  --text-strong: #f4f4f9;
+  --text: #b8b8c9;
+  --text-muted: #8b8ba1;
+  --border: #2a2a3b;
+  --accent: #8b8cf8;
+  --shadow-card:
+    0 1px 2px rgba(0, 0, 0, 0.35), 0 28px 56px -24px rgba(0, 0, 0, 0.65);
+}
+
+/* Fallback for the brief moment before JS sets data-theme on <html>. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
+    color-scheme: dark;
     --bg: #0b0b12;
     --surface: #15151f;
     --surface-2: #1d1d2a;

@@ -3,17 +3,24 @@ import ColorHarmony from "./components/ColorHarmony";
 import ColorPicker from "./components/ColorPicker";
 import CopyButton from "./components/CopyButton";
 import { buildRamp, normalizeHex } from "./lib/color";
+import { applyTheme, type Theme } from "./lib/theme";
 import "./App.css";
 
 const DEFAULT_COLOR = "#7c3aed";
 
-function App() {
+export interface AppProps {
+  /** Theme resolved before first paint (stored preference or OS scheme). */
+  initialTheme?: Theme;
+}
+
+function App({ initialTheme = "light" }: AppProps) {
   // One-way flow: the color picker owns `pickerColor`; the tint visualizer
   // (preview sphere, page glow, tints & shades, harmony) owns `tintColor`.
   // A new pick resets the visualizer, but previewing a tint or harmony color
   // never changes the picker.
   const [pickerColor, setPickerColor] = useState(DEFAULT_COLOR);
   const [tintColor, setTintColor] = useState(DEFAULT_COLOR);
+  const [theme, setTheme] = useState<Theme>(initialTheme);
   // The whole tint visualizer (orb, glow, tints & shades, harmony) is derived
   // from `tintColor`, so every part stays in sync when a tint, shade, or
   // harmony color is previewed or when the picker resets the visualizer.
@@ -31,6 +38,15 @@ function App() {
     if (normalized) setTintColor(normalized);
   };
 
+  const toggleTheme = () => {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    applyTheme(next);
+  };
+
+  const themeLabel =
+    theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+
   return (
     <div className="page" style={{ "--color": tintColor } as CSSProperties}>
       <header className="site-header">
@@ -38,6 +54,44 @@ function App() {
           <span className="brand-orb" aria-hidden="true" />
           Color Sphere
         </a>
+        <button
+          type="button"
+          className="theme-toggle"
+          aria-label={themeLabel}
+          title={themeLabel}
+          onClick={toggleTheme}
+        >
+          {theme === "dark" ? (
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+            </svg>
+          )}
+        </button>
       </header>
 
       <main id="top" className="home">

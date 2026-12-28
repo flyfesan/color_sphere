@@ -124,6 +124,15 @@ without affecting the picker's hex. A **Back to original** button in the ramp
 header resets the preview to the picked color (and is disabled while the
 preview already matches it). Flow is one-way: picker → visualizer.
 
+### Theme
+
+The page starts in the OS-preferred color scheme (light or dark) and can be
+toggled with the round button at the top right of the header: a moon switches
+to the dark theme and a sun switches back to light. The choice is saved in
+`localStorage` (`color-sphere-theme`) and applied before first paint so reloads
+keep the selected theme without a flash. Theme tokens live in
+`src/index.css`, keyed off `data-theme` on `<html>`.
+
 ### Shared controls
 
 - Hex input with live validation, `#rgb`/`#rrggbb` support, and
