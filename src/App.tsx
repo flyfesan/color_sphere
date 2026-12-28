@@ -7,16 +7,27 @@ import "./App.css";
 const DEFAULT_COLOR = "#7c3aed";
 
 function App() {
-  const [color, setColor] = useState(DEFAULT_COLOR);
-  const ramp = useMemo(() => buildRamp(color), [color]);
+  // One-way flow: the color picker owns `pickerColor`; the tint visualizer
+  // (preview sphere, page glow, tints & shades) owns `tintColor`. A new pick
+  // resets the visualizer, but previewing a tint never changes the picker.
+  const [pickerColor, setPickerColor] = useState(DEFAULT_COLOR);
+  const [tintColor, setTintColor] = useState(DEFAULT_COLOR);
+  const ramp = useMemo(() => buildRamp(pickerColor), [pickerColor]);
 
-  const handleColorChange = (next: string) => {
+  const handlePickerChange = (next: string) => {
     const normalized = normalizeHex(next);
-    if (normalized) setColor(normalized);
+    if (!normalized) return;
+    setPickerColor(normalized);
+    setTintColor(normalized);
+  };
+
+  const handleTintSelect = (next: string) => {
+    const normalized = normalizeHex(next);
+    if (normalized) setTintColor(normalized);
   };
 
   return (
-    <div className="page" style={{ "--color": color } as CSSProperties}>
+    <div className="page" style={{ "--color": tintColor } as CSSProperties}>
       <header className="site-header">
         <a className="brand" href="#top">
           <span className="brand-orb" aria-hidden="true" />
@@ -34,12 +45,12 @@ function App() {
           <div className="ramp-block">
             <div className="ramp-head">
               <span className="ramp-title">Tints &amp; shades</span>
-              <span className="ramp-hint">Click one to set it as base</span>
+              <span className="ramp-hint">Click one to preview it</span>
             </div>
             <div
               className="ramp"
               role="group"
-              aria-label="Tints and shades of the current color"
+              aria-label="Tints and shades of the picked color"
             >
               {ramp.map((hex, index) => (
                 <button
@@ -47,10 +58,10 @@ function App() {
                   type="button"
                   className="ramp-swatch"
                   style={{ background: hex }}
-                  aria-label={`Use ${hex}`}
-                  aria-pressed={hex === color}
+                  aria-label={`Preview ${hex}`}
+                  aria-pressed={hex === tintColor}
                   title={hex}
-                  onClick={() => handleColorChange(hex)}
+                  onClick={() => handleTintSelect(hex)}
                 />
               ))}
             </div>
@@ -62,10 +73,10 @@ function App() {
             <h2 id="picker-title">Color picker</h2>
             <p>Drag the globe to spin it, then click a color to pick it.</p>
           </div>
-          <ColorPicker color={color} onChange={handleColorChange} />
+          <ColorPicker color={pickerColor} onChange={handlePickerChange} />
         </section>
 
-        <ColorHarmony color={color} onSelect={handleColorChange} />
+        <ColorHarmony color={pickerColor} onSelect={handlePickerChange} />
       </main>
 
       <footer className="site-footer">
