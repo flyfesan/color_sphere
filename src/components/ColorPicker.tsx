@@ -1,6 +1,7 @@
-import { useEffect, useState, type ChangeEvent } from 'react'
+import { useState, type ChangeEvent } from 'react'
 import { formatHsl, formatRgb, normalizeHex } from '../lib/color'
 import ColorSphere from './ColorSphere'
+import CopyButton from './CopyButton'
 import './ColorPicker.css'
 
 const DEFAULT_SWATCHES = [
@@ -27,26 +28,6 @@ export interface ColorPickerProps {
   label?: string
 }
 
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text)
-    return true
-  } catch {
-    // Clipboard API is unavailable on insecure origins; fall back to a
-    // temporary, off-screen textarea.
-    const textarea = document.createElement('textarea')
-    textarea.value = text
-    textarea.setAttribute('readonly', '')
-    textarea.style.position = 'fixed'
-    textarea.style.opacity = '0'
-    document.body.appendChild(textarea)
-    textarea.select()
-    const ok = document.execCommand('copy')
-    textarea.remove()
-    return ok
-  }
-}
-
 export default function ColorPicker({
   color,
   onChange,
@@ -57,7 +38,6 @@ export default function ColorPicker({
 
   const [hexDraft, setHexDraft] = useState(hex)
   const [draftSource, setDraftSource] = useState(hex)
-  const [copied, setCopied] = useState(false)
 
   // When the color changes from outside the hex field (globe, swatches,
   // parent), reset the field to match. Adjusting state during render avoids
@@ -66,12 +46,6 @@ export default function ColorPicker({
     setDraftSource(hex)
     setHexDraft(hex)
   }
-
-  useEffect(() => {
-    if (!copied) return undefined
-    const timer = window.setTimeout(() => setCopied(false), 1600)
-    return () => window.clearTimeout(timer)
-  }, [copied])
 
   const handleHexChange = (event: ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value
@@ -85,11 +59,6 @@ export default function ColorPicker({
 
   const handleHexBlur = () => {
     setHexDraft(hex)
-  }
-
-  const handleCopy = async () => {
-    const ok = await copyText(hex)
-    if (ok) setCopied(true)
   }
 
   const hexIsValid = normalizeHex(hexDraft) !== null
@@ -131,14 +100,7 @@ export default function ColorPicker({
           />
         </label>
 
-        <button
-          type="button"
-          className="cp-copy"
-          onClick={handleCopy}
-          aria-live="polite"
-        >
-          {copied ? 'Copied!' : 'Copy'}
-        </button>
+        <CopyButton text={hex} className="cp-copy" />
       </div>
 
       <dl className="cp-values">

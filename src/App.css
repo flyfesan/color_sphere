@@ -278,6 +278,56 @@
     0 0 0 4px var(--text-strong);
 }
 
+/* Readout for the visualizer's current tint (separate from the picker hex). */
+
+.tint-readout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.tint-chip {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  transition: background-color 0.2s ease;
+}
+
+.tint-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tint-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.tint-hex {
+  font: 600 14px/1.2 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--text-strong);
+}
+
+.tint-readout .tint-copy {
+  flex: none;
+  min-width: 72px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
 /* ---------- Picker card (first column) ---------- */
 
 .picker-panel {
@@ -377,7 +427,8 @@
   }
 
   .title-accent,
-  .orb-stage::before {
+  .orb-stage::before,
+  .tint-chip {
     transition: none;
   }
 }

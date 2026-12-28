@@ -1,6 +1,7 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import ColorHarmony from "./components/ColorHarmony";
 import ColorPicker from "./components/ColorPicker";
+import CopyButton from "./components/CopyButton";
 import { buildRamp, normalizeHex } from "./lib/color";
 import "./App.css";
 
@@ -64,6 +65,23 @@ function App() {
                   onClick={() => handleTintSelect(hex)}
                 />
               ))}
+            </div>
+
+            <div className="tint-readout">
+              <span
+                className="tint-chip"
+                style={{ background: tintColor }}
+                aria-hidden="true"
+              />
+              <span className="tint-meta">
+                <span className="tint-label">Preview hex</span>
+                <code className="tint-hex">{tintColor}</code>
+              </span>
+              <CopyButton
+                text={tintColor}
+                className="tint-copy"
+                ariaLabel="Copy tint hex"
+              />
             </div>
           </div>
         </section>
