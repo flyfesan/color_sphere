@@ -1,42 +1,54 @@
 # Color Sphere
 
-A small React + Vite app built around a custom, dependency-free 3D color
-picker: a Kolormondo-style color globe rendered on a canvas. Pick a color on
-the globe and the preview sphere, page glow, and tint/shade ramp update live.
+A small React + Vite + TypeScript app built around a custom, dependency-free
+3D color picker: a Kolormondo-style color globe rendered on a canvas. Pick a
+color on the globe and the preview sphere, page glow, and tint/shade ramp
+update live.
 
 ## Getting started
 
 ```bash
 npm install
-npm run dev      # start the dev server
-npm run build    # production build
-npm run preview  # preview the production build
-npm run lint     # lint with oxlint
+npm run dev        # start the dev server
+npm run build      # type-check, then production build
+npm run preview    # preview the production build
+npm run typecheck  # type-check with tsc (strict)
+npm run lint       # lint with oxlint
 ```
+
+The codebase is strict TypeScript (`tsconfig.json`): `vite build` runs
+`tsc --noEmit` first, so type errors fail the build.
 
 ## Project structure
 
 ```
 src/
-  App.jsx                    Home page (preview sphere, tints & shades, picker card)
+  App.tsx                    Home page (preview sphere, tints & shades, picker card)
   App.css                    Home page layout and styles
+  main.tsx                   React entry point
+  vite-env.d.ts              Vite client types (CSS imports, etc.)
   index.css                  Global theme tokens (light + dark via prefers-color-scheme)
   components/
-    ColorPicker.jsx          Color picker: globe + hex input, copy, readouts, presets
+    ColorPicker.tsx          Color picker: globe + hex input, copy, readouts, presets
     ColorPicker.css          Picker controls styles (includes container queries)
-    ColorHarmony.jsx         Color-wheel harmony diagram + harmony swatches
-    ColorHarmony.css         Harmony panel styles
-    ColorSphere.jsx          3D color globe (canvas software renderer, no 3D library)
+    ColorHarmony.tsx         Harmony scheme dropdown + harmony color swatches
+    ColorHarmony.css         Harmony section styles (inside the tints & shades card)
+    ColorSphere.tsx          3D color globe (canvas software renderer, no 3D library)
     ColorSphere.css          Globe styles
+    CopyButton.tsx           Copy-to-clipboard button with "Copied!" feedback
+    CopyButton.css           Shared copy button styles
   lib/
-    color.js                 Hex / RGB / HSL conversions, harmony schemes, ramps
+    color.ts                 Hex / RGB / HSL conversions, harmony schemes, ramps
+    clipboard.ts             Clipboard helper with insecure-origin fallback
+vite.config.ts               Vite config (React + Cloudflare plugin)
+cloudflare.config.ts         Cloudflare Worker / assets config
 ```
 
 ## The `ColorPicker` component
 
-```jsx
+```tsx
 import { useState } from 'react'
-import ColorPicker from './components/ColorPicker.jsx'
+import ColorPicker from './components/ColorPicker'
 
 function Example() {
   const [color, setColor] = useState('#7c3aed')
@@ -45,12 +57,16 @@ function Example() {
 }
 ```
 
-| Prop       | Type                      | Default          | Description                                               |
-| ---------- | ------------------------- | ---------------- | --------------------------------------------------------- |
-| `color`    | `string`                  | –                | Current color as a hex string (`#rgb` or `#rrggbb`).      |
-| `onChange` | `(hex: string) => void`   | –                | Called with a normalized lowercase `#rrggbb` value.       |
-| `swatches` | `string[]`                | 10 presets       | Preset hex colors shown at the bottom; pass `[]` to hide. |
-| `label`    | `string`                  | `'Color picker'` | Accessible name for the component group.                  |
+| Prop       | Type                       | Default          | Description                                               |
+| ---------- | -------------------------- | ---------------- | --------------------------------------------------------- |
+| `color`    | `string`                   | –                | Current color as a hex string (`#rgb` or `#rrggbb`).      |
+| `onChange` | `(hex: string) => void`    | –                | Called with a normalized lowercase `#rrggbb` value.       |
+| `swatches` | `readonly string[]`        | 10 presets       | Preset hex colors shown at the bottom; pass `[]` to hide. |
+| `label`    | `string`                   | `'Color picker'` | Accessible name for the component group.                  |
+
+The prop interfaces (`ColorPickerProps`, `ColorSphereProps`,
+`ColorHarmonyProps`) and the color/harmony types (`Rgb`, `Hsl`, `HarmonyId`,
+`HarmonyScheme`, `HarmonyResult`, ...) are exported from their modules.
 
 ### Color globe (`ColorSphere`)
 
@@ -63,14 +79,15 @@ shades of every hue as a mosaic of ~1,700 cells.
   pick its color. The white ring marks the current color's place on the globe.
 - Arrow keys rotate the globe, `Enter`/`Space` picks the color at its center,
   and `Home` turns the current color back to the front.
-- Changing the color from outside the globe (hex field, presets, tints) spins
-  the globe to show that hue.
+- Changing the color from outside the globe (hex field, presets) spins the
+  globe to show that hue. Previewing a tint or harmony color leaves it alone.
 - Respects `prefers-reduced-motion` (no entrance glide, inertia, or easing).
 
 ### Color harmony (`ColorHarmony`)
 
-Below the picker, a color-wheel diagram shows how the current base color
-relates to the rest of the wheel for six classic schemes:
+Inside the tints & shades card, a harmony section shows how the current
+**tint visualizer color** relates to the rest of the hue wheel. A dropdown picks
+one of six classic schemes:
 
 | Scheme              | Hues relative to base |
 | ------------------- | --------------------- |
@@ -81,10 +98,31 @@ relates to the rest of the wheel for six classic schemes:
 | Rectangle           | 0°, 60°, 180°, 240°   |
 | Square              | 0°, 90°, 180°, 270°   |
 
-Each harmony color keeps the base's saturation and lightness, is plotted on
-the wheel with spokes and a connecting outline (polygon, or an arc for
-analogous), and listed as a swatch with its hex and hue. Clicking a swatch
-makes that color the new base and the whole page — globe included — follows.
+Each harmony color keeps the base's saturation and lightness and is listed as a
+swatch with its role, hex, and hue; the base swatch is marked active. The
+harmony and the tints & shades ramp are both derived from the tint visualizer
+color, so previewing a tint, shade, or harmony color recomputes both around it.
+None of these change the picker color, globe, or hex field, so the whole flow
+stays one-way: picker → visualizer.
+
+### Tint visualizer (preview sphere & ramp)
+
+The app keeps two separate pieces of state:
+
+- **Picker color** — owned by the color globe, hex field, and presets. Any
+  change here also resets the tint visualizer to that color.
+- **Tint color** — owned by the preview sphere, page glow, tints & shades
+  ramp, its hex readout, and the color harmony section. Clicking a tint, shade,
+  or harmony swatch only previews it; it never changes the picker color, globe,
+  or hex field. Tints & shades and harmony are both derived from the preview
+  color, so they always stay in sync with each other (the selected tint/shade
+  or harmony color becomes the new base at the center of the ramp).
+
+The ramp block ends with a **Preview hex** readout for the current tint color
+(swatch chip, hex code, and a Copy button) so the previewed tint can be copied
+without affecting the picker's hex. A **Back to original** button in the ramp
+header resets the preview to the picked color (and is disabled while the
+preview already matches it). Flow is one-way: picker → visualizer.
 
 ### Shared controls
 
