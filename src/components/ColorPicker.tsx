@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ChangeEvent } from 'react'
 import { formatHsl, formatRgb, normalizeHex } from '../lib/color'
-import ColorSphere from './ColorSphere.jsx'
+import ColorSphere from './ColorSphere'
 import './ColorPicker.css'
 
 const DEFAULT_SWATCHES = [
@@ -16,7 +16,18 @@ const DEFAULT_SWATCHES = [
   '#ec4899',
 ]
 
-async function copyText(text) {
+export interface ColorPickerProps {
+  /** Current color as a hex string (`#rgb` or `#rrggbb`). */
+  color: string
+  /** Called with a normalized lowercase `#rrggbb` value. */
+  onChange?: (hex: string) => void
+  /** Preset hex colors shown at the bottom; pass `[]` to hide. */
+  swatches?: readonly string[]
+  /** Accessible name for the component group. */
+  label?: string
+}
+
+async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text)
     return true
@@ -41,7 +52,7 @@ export default function ColorPicker({
   onChange,
   swatches = DEFAULT_SWATCHES,
   label = 'Color picker',
-}) {
+}: ColorPickerProps) {
   const hex = normalizeHex(color) ?? '#000000'
 
   const [hexDraft, setHexDraft] = useState(hex)
@@ -62,7 +73,7 @@ export default function ColorPicker({
     return () => window.clearTimeout(timer)
   }, [copied])
 
-  const handleHexChange = (event) => {
+  const handleHexChange = (event: ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value
     setHexDraft(raw)
 

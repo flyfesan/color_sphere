@@ -1,12 +1,17 @@
 import { useId, useMemo, useState } from 'react'
-import { HARMONY_SCHEMES, getHarmony, normalizeHex } from '../lib/color.js'
+import {
+  HARMONY_SCHEMES,
+  getHarmony,
+  normalizeHex,
+  type HarmonyId,
+} from '../lib/color'
 import './ColorHarmony.css'
 
 // Radius of the hue ring's midline inside the 200x200 wheel viewBox.
 const WHEEL_RADIUS = 86
 
 /** Position on the wheel for a hue: 0deg is red at the top, clockwise. */
-function wheelPoint(hue) {
+function wheelPoint(hue: number) {
   const radians = (hue * Math.PI) / 180
   return {
     x: 100 + WHEEL_RADIUS * Math.sin(radians),
@@ -14,13 +19,22 @@ function wheelPoint(hue) {
   }
 }
 
+export interface ColorHarmonyProps {
+  /** Base color the harmony is built around. */
+  color: string
+  /** Called with the hex of a clicked harmony color. */
+  onSelect?: (hex: string) => void
+  /** Scheme selected on first render. */
+  defaultScheme?: HarmonyId
+}
+
 export default function ColorHarmony({
   color,
   onSelect,
   defaultScheme = 'complementary',
-}) {
+}: ColorHarmonyProps) {
   const headingId = useId()
-  const [schemeId, setSchemeId] = useState(defaultScheme)
+  const [schemeId, setSchemeId] = useState<HarmonyId>(defaultScheme)
   const { scheme, colors } = useMemo(
     () => getHarmony(color, schemeId),
     [color, schemeId],

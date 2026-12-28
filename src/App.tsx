@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
-import ColorHarmony from "./components/ColorHarmony.jsx";
-import ColorPicker from "./components/ColorPicker.jsx";
-import { buildRamp, normalizeHex } from "./lib/color.js";
+import { useMemo, useState, type CSSProperties } from "react";
+import ColorHarmony from "./components/ColorHarmony";
+import ColorPicker from "./components/ColorPicker";
+import { buildRamp, normalizeHex } from "./lib/color";
 import "./App.css";
 
 const DEFAULT_COLOR = "#7c3aed";
@@ -10,13 +10,13 @@ function App() {
   const [color, setColor] = useState(DEFAULT_COLOR);
   const ramp = useMemo(() => buildRamp(color), [color]);
 
-  const handleColorChange = (next) => {
+  const handleColorChange = (next: string) => {
     const normalized = normalizeHex(next);
     if (normalized) setColor(normalized);
   };
 
   return (
-    <div className="page" style={{ "--color": color }}>
+    <div className="page" style={{ "--color": color } as CSSProperties}>
       <header className="site-header">
         <a className="brand" href="#top">
           <span className="brand-orb" aria-hidden="true" />

@@ -1,4 +1,17 @@
-export function clamp(value, min = 0, max = 1) {
+export interface Rgb {
+  r: number
+  g: number
+  b: number
+}
+
+/** Hue in degrees, saturation and lightness as percentages (0-100). */
+export interface Hsl {
+  h: number
+  s: number
+  l: number
+}
+
+export function clamp(value: number, min = 0, max = 1): number {
   return Math.min(max, Math.max(min, value))
 }
 
@@ -6,7 +19,7 @@ export function clamp(value, min = 0, max = 1) {
  * Accepts "#abc", "abc", "#aabbcc" or "AABBCC" and returns a lowercase
  * 6-digit hex string, or null when the input is not a valid hex color.
  */
-export function normalizeHex(input) {
+export function normalizeHex(input: unknown): string | null {
   if (typeof input !== 'string') return null
 
   let value = input.trim().replace(/^#/, '')
@@ -23,7 +36,7 @@ export function normalizeHex(input) {
   return `#${value.toLowerCase()}`
 }
 
-export function hexToRgb(hex) {
+export function hexToRgb(hex: string): Rgb {
   const value = normalizeHex(hex) ?? '#000000'
   const int = Number.parseInt(value.slice(1), 16)
 
@@ -34,15 +47,14 @@ export function hexToRgb(hex) {
   }
 }
 
-export function rgbToHex({ r, g, b }) {
-  const toHex = (channel) =>
+export function rgbToHex({ r, g, b }: Rgb): string {
+  const toHex = (channel: number) =>
     Math.round(clamp(channel, 0, 255)).toString(16).padStart(2, '0')
 
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`
 }
 
-/** Hue in degrees, saturation and lightness as percentages (0-100). */
-export function hslToRgb({ h, s, l }) {
+export function hslToRgb({ h, s, l }: Hsl): Rgb {
   const hue = ((h % 360) + 360) % 360
   const sn = clamp(s / 100)
   const ln = clamp(l / 100)
@@ -68,12 +80,12 @@ export function hslToRgb({ h, s, l }) {
   }
 }
 
-export function hslToHex(hsl) {
+export function hslToHex(hsl: Hsl): string {
   return rgbToHex(hslToRgb(hsl))
 }
 
 /** Returns hue in degrees, saturation and lightness in [0, 100]. */
-export function rgbToHsl({ r, g, b }) {
+export function rgbToHsl({ r, g, b }: Rgb): Hsl {
   const rn = r / 255
   const gn = g / 255
   const bn = b / 255
@@ -101,7 +113,7 @@ export function rgbToHsl({ r, g, b }) {
 }
 
 /** Mixes two hex colors; `t` = 0 returns `a`, `t` = 1 returns `b`. */
-export function mixHex(a, b, t) {
+export function mixHex(a: string, b: string, t: number): string {
   const from = hexToRgb(a)
   const to = hexToRgb(b)
   const amount = clamp(t)
@@ -113,12 +125,12 @@ export function mixHex(a, b, t) {
   })
 }
 
-export function formatRgb(hex) {
+export function formatRgb(hex: string): string {
   const { r, g, b } = hexToRgb(hex)
   return `rgb(${r}, ${g}, ${b})`
 }
 
-export function formatHsl(hex) {
+export function formatHsl(hex: string): string {
   const { h, s, l } = rgbToHsl(hexToRgb(hex))
   return `hsl(${Math.round(h)}, ${Math.round(s)}%, ${Math.round(l)}%)`
 }
@@ -127,7 +139,7 @@ export function formatHsl(hex) {
  * Builds a light-to-dark ramp around a base color.
  * Returns 5 tints, the base color, and 4 shades.
  */
-export function buildRamp(hex, tintCount = 4, shadeCount = 4) {
+export function buildRamp(hex: string, tintCount = 4, shadeCount = 4): string[] {
   const base = normalizeHex(hex) ?? '#000000'
   const tints = Array.from({ length: tintCount }, (_, index) => {
     const t = (tintCount - index) / (tintCount + 1)
@@ -141,9 +153,34 @@ export function buildRamp(hex, tintCount = 4, shadeCount = 4) {
   return [...tints, base, ...shades]
 }
 
+export type HarmonyId =
+  | 'complementary'
+  | 'analogous'
+  | 'triadic'
+  | 'split'
+  | 'rectangle'
+  | 'square'
+
+export type HarmonyShape = 'polygon' | 'arc'
+
+export interface HarmonyOffset {
+  /** Hue rotation in degrees from the base color (0). */
+  offset: number
+  /** Role label shown for the swatch. */
+  label: string
+}
+
+export interface HarmonyScheme {
+  id: HarmonyId
+  name: string
+  blurb: string
+  shape: HarmonyShape
+  colors: readonly HarmonyOffset[]
+}
+
 /**
- * Color-theory harmony schemes. `offsets` are hue rotations in degrees from
- * the base color (0); `colors` also carries the label shown for each swatch.
+ * Color-theory harmony schemes. `colors` holds each swatch's hue rotation in
+ * degrees from the base color (0) together with the label shown for it.
  */
 export const HARMONY_SCHEMES = [
   {
@@ -213,12 +250,25 @@ export const HARMONY_SCHEMES = [
       { offset: 270, label: 'Square' },
     ],
   },
-]
+] as const satisfies readonly HarmonyScheme[]
 
 /** Rotates the hue of a hex color by `degrees`, keeping saturation and lightness. */
-export function rotateHue(hex, degrees) {
+export function rotateHue(hex: string, degrees: number): string {
   const { h, s, l } = rgbToHsl(hexToRgb(normalizeHex(hex) ?? '#000000'))
   return hslToHex({ h: h + degrees, s, l })
+}
+
+export interface HarmonyColor {
+  hex: string
+  label: string
+  offset: number
+  /** Wheel position in degrees [0, 360). */
+  hue: number
+}
+
+export interface HarmonyResult {
+  scheme: HarmonyScheme
+  colors: HarmonyColor[]
 }
 
 /**
@@ -226,8 +276,8 @@ export function rotateHue(hex, degrees) {
  * `{ scheme, colors: [{ hex, label, offset, hue }] }`
  * where `hue` is the wheel position in degrees [0, 360).
  */
-export function getHarmony(hex, schemeId) {
-  const scheme =
+export function getHarmony(hex: string, schemeId: HarmonyId): HarmonyResult {
+  const scheme: HarmonyScheme =
     HARMONY_SCHEMES.find((item) => item.id === schemeId) ?? HARMONY_SCHEMES[0]
   const base = normalizeHex(hex) ?? '#000000'
   const baseHue = rgbToHsl(hexToRgb(base)).h

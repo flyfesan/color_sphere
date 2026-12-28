@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useId, useRef } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react'
 import {
   clamp,
   hexToRgb,
@@ -33,7 +41,73 @@ const LATITUDE_STEPS = 29
 
 const FILL_ANGLE = 0.8
 
-function prefersReducedMotion() {
+const RADIUS_RATIO = 0.42
+
+interface Vec3 {
+  x: number
+  y: number
+  z: number
+}
+
+interface Cell {
+  corners: readonly [Vec3, Vec3, Vec3, Vec3]
+  center: Vec3
+  fill: string
+}
+
+interface Rotation {
+  yaw: number
+  pitch: number
+}
+
+interface View {
+  width: number
+  height: number
+  dpr: number
+}
+
+interface DragState {
+  pointerId: number
+  lastX: number
+  lastY: number
+  lastTime: number
+  moved: number
+  velocityYaw: number
+  velocityPitch: number
+}
+
+interface Inertia {
+  yaw: number
+  pitch: number
+}
+
+type Ease = (t: number) => number
+
+interface Animation {
+  fromYaw: number
+  fromPitch: number
+  toYaw: number
+  toPitch: number
+  start: number
+  duration: number
+  ease: Ease
+}
+
+interface SurfaceHit {
+  lat: number
+  lon: number
+}
+
+type Tick = (now: number) => void
+
+export interface ColorSphereProps {
+  /** Current color as a hex string (`#rgb` or `#rrggbb`). */
+  color: string
+  /** Called with a normalized lowercase `#rrggbb` value when the globe picks a color. */
+  onChange?: (hex: string) => void
+}
+
+function prefersReducedMotion(): boolean {
   return (
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
@@ -42,7 +116,7 @@ function prefersReducedMotion() {
 }
 
 /** Unit vector for a latitude/longitude. y points down (canvas), +z is front. */
-function spherePoint(lat, lon) {
+function spherePoint(lat: number, lon: number): Vec3 {
   const cosLat = Math.cos(lat)
   return {
     x: cosLat * Math.sin(lon),
@@ -52,14 +126,14 @@ function spherePoint(lat, lon) {
 }
 
 /** Surface color at a latitude/longitude: hue from longitude, HSL lightness from latitude. */
-function surfaceColor(lat, lon) {
-  const hue = ((((lon / DEG) % 360) + 360) % 360)
+function surfaceColor(lat: number, lon: number): string {
+  const hue = (((lon / DEG) % 360) + 360) % 360
   const lightness = (0.5 + 0.5 * Math.sin(lat)) * 100
   return hslToHex({ h: hue, s: 100, l: lightness })
 }
 
 /** Orientation that brings the surface projection of `hex` to the front. */
-function orientationFor(hex) {
+function orientationFor(hex: string): Rotation {
   const { h, l } = rgbToHsl(hexToRgb(hex))
   const lat = Math.asin(clamp((2 * l) / 100 - 1, -1, 1))
 
@@ -72,13 +146,13 @@ function orientationFor(hex) {
 }
 
 /** Shortest yaw rotation from `from` to an angle equal to `to` (mod 360). */
-function nearestYaw(from, to) {
+function nearestYaw(from: number, to: number): number {
   const delta = (((to - from) % TWO_PI) + Math.PI * 3) % TWO_PI - Math.PI
   return from + delta
 }
 
-function buildCells() {
-  const cells = []
+function buildCells(): Cell[] {
+  const cells: Cell[] = []
   const dLon = TWO_PI / LONGITUDE_STEPS
   const dLat = Math.PI / LATITUDE_STEPS
 
@@ -128,11 +202,11 @@ const DEPTHS = new Float32Array(CELL_COUNT)
 const HORIZON = 1 / CAMERA_DISTANCE
 const CULL_Z = HORIZON - 0.16
 
-function easeOutCubic(t) {
+function easeOutCubic(t: number): number {
   return 1 - (1 - t) ** 3
 }
 
-function easeInOutCubic(t) {
+function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
 }
 
@@ -141,7 +215,13 @@ function easeInOutCubic(t) {
  * latitude/longitude where it hits the front of the globe, or null on a miss.
  * `px`/`py` are offsets from the canvas center in CSS pixels.
  */
-function pickSurface(px, py, radius, yaw, pitch) {
+function pickSurface(
+  px: number,
+  py: number,
+  radius: number,
+  yaw: number,
+  pitch: number,
+): SurfaceHit | null {
   const camera = radius * CAMERA_DISTANCE
   const a = px * px + py * py + camera * camera
   const b = -2 * camera * camera
@@ -170,26 +250,26 @@ function pickSurface(px, py, radius, yaw, pitch) {
   }
 }
 
-export default function ColorSphere({ color, onChange }) {
-  const canvasRef = useRef(null)
+export default function ColorSphere({ color, onChange }: ColorSphereProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const hintId = useId()
 
   const initialHex = normalizeHex(color) ?? '#000000'
 
-  const viewRef = useRef({ width: 0, height: 0, dpr: 1 })
+  const viewRef = useRef<View>({ width: 0, height: 0, dpr: 1 })
   const colorRef = useRef(initialHex)
   // Color most recently emitted by this component, so the color-change
   // effect can tell a globe pick from an external change (hex, presets...).
-  const emittedRef = useRef(initialHex)
+  const emittedRef = useRef<string | null>(initialHex)
   // Current globe orientation. Initialized from the starting color on mount.
-  const rotRef = useRef({ yaw: 0, pitch: 0 })
+  const rotRef = useRef<Rotation>({ yaw: 0, pitch: 0 })
 
-  const dragRef = useRef(null)
-  const inertiaRef = useRef(null)
-  const animRef = useRef(null)
+  const dragRef = useRef<DragState | null>(null)
+  const inertiaRef = useRef<Inertia | null>(null)
+  const animRef = useRef<Animation | null>(null)
   const rafRef = useRef(0)
   const lastFrameRef = useRef(0)
-  const tickRef = useRef(null)
+  const tickRef = useRef<Tick | null>(null)
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current
@@ -207,7 +287,7 @@ export default function ColorSphere({ color, onChange }) {
     const cosPitch = Math.cos(pitch)
     const sinPitch = Math.sin(pitch)
 
-    const radius = Math.min(w, h) * 0.42
+    const radius = Math.min(w, h) * RADIUS_RATIO
     const camera = radius * CAMERA_DISTANCE
     const cx = w / 2
     const cy = h / 2
@@ -339,10 +419,10 @@ export default function ColorSphere({ color, onChange }) {
 
   const schedule = useCallback(() => {
     if (rafRef.current !== 0) return
-    rafRef.current = requestAnimationFrame((now) => tickRef.current(now))
+    rafRef.current = requestAnimationFrame((now) => tickRef.current?.(now))
   }, [])
 
-  const tick = (now) => {
+  const tick: Tick = (now) => {
     rafRef.current = 0
     const rot = rotRef.current
     let animating = false
@@ -390,7 +470,7 @@ export default function ColorSphere({ color, onChange }) {
   })
 
   const animateTo = useCallback(
-    (toYaw, toPitch, duration, ease) => {
+    (toYaw: number, toPitch: number, duration: number, ease: Ease) => {
       const rot = rotRef.current
       inertiaRef.current = null
 
@@ -417,7 +497,7 @@ export default function ColorSphere({ color, onChange }) {
   )
 
   const emit = useCallback(
-    (nextHex) => {
+    (nextHex: string) => {
       const normalized = normalizeHex(nextHex)
       if (!normalized || normalized === colorRef.current) return
       emittedRef.current = normalized
@@ -427,13 +507,13 @@ export default function ColorSphere({ color, onChange }) {
   )
 
   const pickAt = useCallback(
-    (clientX, clientY) => {
+    (clientX: number, clientY: number) => {
       const canvas = canvasRef.current
       if (!canvas) return
 
       const rect = canvas.getBoundingClientRect()
       const { width, height } = viewRef.current
-      const radius = Math.min(width, height) * 0.42
+      const radius = Math.min(width, height) * RADIUS_RATIO
       const px = clientX - rect.left - width / 2
       const py = clientY - rect.top - height / 2
 
@@ -516,7 +596,7 @@ export default function ColorSphere({ color, onChange }) {
     animateTo(toYaw, target.pitch, duration, easeInOutCubic)
   }, [color, animateTo, schedule])
 
-  const handlePointerDown = (event) => {
+  const handlePointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
     const canvas = event.currentTarget
     const { width } = viewRef.current
@@ -539,7 +619,7 @@ export default function ColorSphere({ color, onChange }) {
     }
   }
 
-  const handlePointerMove = (event) => {
+  const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
     const drag = dragRef.current
     if (!drag || drag.pointerId !== event.pointerId) return
 
@@ -556,7 +636,8 @@ export default function ColorSphere({ color, onChange }) {
 
     // Dragging the front of the globe follows the pointer, with a little
     // extra sensitivity so a full turn is comfortable.
-    const radiansPerPixel = 1.5 / Math.max(60, Math.min(view.width, view.height) * 0.42)
+    const radiansPerPixel =
+      1.5 / Math.max(60, Math.min(view.width, view.height) * RADIUS_RATIO)
     const stepYaw = dx * radiansPerPixel
     const stepPitch = -dy * radiansPerPixel
 
@@ -570,7 +651,10 @@ export default function ColorSphere({ color, onChange }) {
     schedule()
   }
 
-  const finishDrag = (event, cancelled) => {
+  const finishDrag = (
+    event: PointerEvent<HTMLCanvasElement>,
+    cancelled: boolean,
+  ) => {
     const drag = dragRef.current
     if (!drag || drag.pointerId !== event.pointerId) return
 
@@ -604,7 +688,7 @@ export default function ColorSphere({ color, onChange }) {
     schedule()
   }
 
-  const handleKeyDown = (event) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLCanvasElement>) => {
     const rot = rotRef.current
     const step = (event.shiftKey ? 15 : 5) * DEG
     let handled = true
@@ -648,7 +732,10 @@ export default function ColorSphere({ color, onChange }) {
   }
 
   return (
-    <div className="cp-globe" style={{ '--cp-color': initialHex }}>
+    <div
+      className="cp-globe"
+      style={{ '--cp-color': initialHex } as CSSProperties}
+    >
       <canvas
         ref={canvasRef}
         className="cp-globe-canvas"
