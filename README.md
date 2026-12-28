@@ -39,7 +39,7 @@ src/
     CopyButton.css           Shared copy button styles
   lib/
     color.ts                 Hex / RGB / HSL conversions, harmony schemes, ramps
-    clipboard.ts             Clipboard helper with insecure-origin fallback
+    clipboard.ts             Clipboard helper using navigator.clipboard.writeText()
 vite.config.ts               Vite config (React + Cloudflare plugin)
 cloudflare.config.ts         Cloudflare Worker / assets config
 ```
@@ -137,5 +137,5 @@ keep the selected theme without a flash. Theme tokens live in
 
 - Hex input with live validation, `#rgb`/`#rrggbb` support, and
   blur/Enter/Escape reset.
-- Copy-to-clipboard button with a fallback for insecure origins.
+- Copy-to-clipboard button backed by `navigator.clipboard.writeText()`.
 - RGB and HSL readouts and preset swatches.

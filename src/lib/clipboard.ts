@@ -1,21 +1,12 @@
 /**
- * Copies text to the clipboard. Falls back to a temporary, off-screen textarea
- * when the async Clipboard API is unavailable (e.g. insecure origins).
+ * Copies text to the clipboard with the async Clipboard API.
+ * Returns false when the browser denies or doesn't support clipboard access.
  */
 export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text)
     return true
   } catch {
-    const textarea = document.createElement('textarea')
-    textarea.value = text
-    textarea.setAttribute('readonly', '')
-    textarea.style.position = 'fixed'
-    textarea.style.opacity = '0'
-    document.body.appendChild(textarea)
-    textarea.select()
-    const ok = document.execCommand('copy')
-    textarea.remove()
-    return ok
+    return false
   }
 }
