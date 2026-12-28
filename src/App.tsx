@@ -50,7 +50,18 @@ function App() {
           <div className="ramp-block">
             <div className="ramp-head">
               <span className="ramp-title">Tints &amp; shades</span>
-              <span className="ramp-hint">Click one to preview it</span>
+              <span className="ramp-actions">
+                <span className="ramp-hint">Click one to preview it</span>
+                <button
+                  type="button"
+                  className="tint-reset"
+                  title="Reset the preview to the picked color"
+                  disabled={tintColor === pickerColor}
+                  onClick={() => handleTintSelect(pickerColor)}
+                >
+                  Back to original
+                </button>
+              </span>
             </div>
             <div
               className="ramp"
