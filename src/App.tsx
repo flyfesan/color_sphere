@@ -9,8 +9,9 @@ const DEFAULT_COLOR = "#7c3aed";
 
 function App() {
   // One-way flow: the color picker owns `pickerColor`; the tint visualizer
-  // (preview sphere, page glow, tints & shades) owns `tintColor`. A new pick
-  // resets the visualizer, but previewing a tint never changes the picker.
+  // (preview sphere, page glow, tints & shades, harmony) owns `tintColor`.
+  // A new pick resets the visualizer, but previewing a tint or harmony color
+  // never changes the picker.
   const [pickerColor, setPickerColor] = useState(DEFAULT_COLOR);
   const [tintColor, setTintColor] = useState(DEFAULT_COLOR);
   const ramp = useMemo(() => buildRamp(pickerColor), [pickerColor]);
@@ -83,6 +84,8 @@ function App() {
                 ariaLabel="Copy tint hex"
               />
             </div>
+
+            <ColorHarmony color={tintColor} onSelect={handleTintSelect} />
           </div>
         </section>
 
@@ -93,8 +96,6 @@ function App() {
           </div>
           <ColorPicker color={pickerColor} onChange={handlePickerChange} />
         </section>
-
-        <ColorHarmony color={pickerColor} onSelect={handlePickerChange} />
       </main>
 
       <footer className="site-footer">

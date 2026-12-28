@@ -74,9 +74,7 @@
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
-  grid-template-areas:
-    "picker showcase"
-    "harmony harmony";
+  grid-template-areas: "picker showcase";
   column-gap: clamp(28px, 5vw, 72px);
   row-gap: clamp(28px, 4vw, 48px);
   align-items: center;
@@ -89,10 +87,6 @@
 
 .showcase {
   grid-area: showcase;
-}
-
-.home>.color-harmony {
-  grid-area: harmony;
 }
 
 /* ---------- Showcase (left) ---------- */
@@ -382,8 +376,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "showcase"
-      "picker"
-      "harmony";
+      "picker";
     gap: 32px;
     padding-top: 8px;
   }
