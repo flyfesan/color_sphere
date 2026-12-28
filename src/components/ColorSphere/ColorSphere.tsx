@@ -14,7 +14,7 @@ import {
   hslToRgb,
   normalizeHex,
   rgbToHsl,
-} from '../lib/color'
+} from '../../lib/color'
 import './ColorSphere.css'
 
 /**

@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from 'react'
-import { formatHsl, formatRgb, normalizeHex } from '../lib/color'
-import ColorSphere from './ColorSphere'
-import CopyButton from './CopyButton'
+import { formatHsl, formatRgb, normalizeHex } from '../../lib/color'
+import ColorSphere from '../ColorSphere/ColorSphere'
+import CopyButton from '../CopyButton/CopyButton'
 import './ColorPicker.css'
 
 const DEFAULT_SWATCHES = [

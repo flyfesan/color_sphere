@@ -4,7 +4,7 @@ import {
   getHarmony,
   normalizeHex,
   type HarmonyId,
-} from '../lib/color'
+} from '../../lib/color'
 import './ColorHarmony.css'
 
 export interface ColorHarmonyProps {

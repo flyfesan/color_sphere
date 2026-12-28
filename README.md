@@ -27,16 +27,20 @@ src/
   App.css                    Home page layout and styles
   main.tsx                   React entry point
   vite-env.d.ts              Vite client types (CSS imports, etc.)
-  index.css                  Global theme tokens (light + dark via prefers-color-scheme)
+  index.css                  Global theme tokens (data-theme light/dark)
   components/
-    ColorPicker.tsx          Color picker: globe + hex input, copy, readouts, presets
-    ColorPicker.css          Picker controls styles (includes container queries)
-    ColorHarmony.tsx         Harmony scheme dropdown + harmony color swatches
-    ColorHarmony.css         Harmony section styles (inside the tints & shades card)
-    ColorSphere.tsx          3D color globe (canvas software renderer, no 3D library)
-    ColorSphere.css          Globe styles
-    CopyButton.tsx           Copy-to-clipboard button with "Copied!" feedback
-    CopyButton.css           Shared copy button styles
+    ColorPicker/
+      ColorPicker.tsx        Color picker: globe + hex input, copy, readouts, presets
+      ColorPicker.css        Picker controls styles (includes container queries)
+    ColorHarmony/
+      ColorHarmony.tsx       Harmony scheme dropdown + harmony color swatches
+      ColorHarmony.css       Harmony section styles (inside the tints & shades card)
+    ColorSphere/
+      ColorSphere.tsx        3D color globe (canvas software renderer, no 3D library)
+      ColorSphere.css        Globe styles
+    CopyButton/
+      CopyButton.tsx         Copy-to-clipboard button with "Copied!" feedback
+      CopyButton.css         Shared copy button styles
   lib/
     color.ts                 Hex / RGB / HSL conversions, harmony schemes, ramps
     clipboard.ts             Clipboard helper using navigator.clipboard.writeText()

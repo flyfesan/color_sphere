@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties } from "react";
-import ColorHarmony from "./components/ColorHarmony";
-import ColorPicker from "./components/ColorPicker";
-import CopyButton from "./components/CopyButton";
+import ColorHarmony from "./components/ColorHarmony/ColorHarmony";
+import ColorPicker from "./components/ColorPicker/ColorPicker";
+import CopyButton from "./components/CopyButton/CopyButton";
 import { buildRamp, normalizeHex } from "./lib/color";
 import { applyTheme, type Theme } from "./lib/theme";
 import "./App.css";

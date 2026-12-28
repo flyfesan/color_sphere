@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { copyText } from '../lib/clipboard'
+import { copyText } from '../../lib/clipboard'
 import './CopyButton.css'
 
 export interface CopyButtonProps {
