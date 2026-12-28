@@ -14,7 +14,10 @@ function App() {
   // never changes the picker.
   const [pickerColor, setPickerColor] = useState(DEFAULT_COLOR);
   const [tintColor, setTintColor] = useState(DEFAULT_COLOR);
-  const ramp = useMemo(() => buildRamp(pickerColor), [pickerColor]);
+  // The whole tint visualizer (orb, glow, tints & shades, harmony) is derived
+  // from `tintColor`, so every part stays in sync when a tint, shade, or
+  // harmony color is previewed or when the picker resets the visualizer.
+  const ramp = useMemo(() => buildRamp(tintColor), [tintColor]);
 
   const handlePickerChange = (next: string) => {
     const normalized = normalizeHex(next);
@@ -52,7 +55,7 @@ function App() {
             <div
               className="ramp"
               role="group"
-              aria-label="Tints and shades of the picked color"
+              aria-label="Tints and shades of the preview color"
             >
               {ramp.map((hex, index) => (
                 <button
