@@ -26,10 +26,6 @@ function App() {
 
       <main id="top" className="home">
         <section className="showcase" aria-labelledby="page-title">
-          <h1 id="page-title" className="title">
-            Pick a color.
-          </h1>
-
           <div className="orb-stage">
             <div className="orb" aria-hidden="true" />
             <div className="orb-shadow" aria-hidden="true" />
