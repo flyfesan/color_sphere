@@ -4,8 +4,8 @@ import {
   getHarmony,
   normalizeHex,
   type HarmonyId,
-} from "../../lib/color";
-import { ChevronDownIcon } from "../../svg";
+} from "../../../lib/color";
+import { ChevronDownIcon } from "../../../svg";
 import "./ColorHarmony.css";
 
 export interface ColorHarmonyProps {

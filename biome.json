@@ -9,7 +9,7 @@
     "includes": ["**", "!!**/dist", "!!**/.wrangler", "!!**/.cloudflare"]
   },
   "formatter": {
-    "enabled": false
+    "enabled": true
   },
   "linter": {
     "enabled": true,

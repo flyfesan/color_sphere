@@ -36,21 +36,21 @@ src/
     ColorPickerCard/
       ColorPickerCard.tsx    Left column card: heading + ColorPicker
       ColorPickerCard.css    Picker card styles
+      ColorPicker/
+        ColorPicker.tsx      Color picker: globe + hex input, copy, readouts, presets
+        ColorPicker.css      Picker controls styles (includes container queries)
+        ColorSphere/
+          ColorSphere.tsx    3D color globe (canvas software renderer, no 3D library)
+          ColorSphere.css    Globe styles
     ColorVisualizer/
       ColorVisualizer.tsx    Right column: Sphere, tints & shades ramp, preview hex, ColorHarmony
       ColorVisualizer.css    Visualizer layout, ramp, and orb stage styles
-    ColorPicker/
-      ColorPicker.tsx        Color picker: globe + hex input, copy, readouts, presets
-      ColorPicker.css        Picker controls styles (includes container queries)
-    ColorHarmony/
-      ColorHarmony.tsx       Harmony scheme dropdown + harmony color swatches
-      ColorHarmony.css       Harmony section styles (inside the tints & shades card)
-    ColorSphere/
-      ColorSphere.tsx        3D color globe (canvas software renderer, no 3D library)
-      ColorSphere.css        Globe styles
-    Sphere/
-      Sphere.tsx             Reusable colored sphere with eyes that follow the pointer
-      Sphere.css             Sphere shading, float animation, and eye styles
+      ColorHarmony/
+        ColorHarmony.tsx     Harmony scheme dropdown + harmony color swatches
+        ColorHarmony.css     Harmony section styles (inside the tints & shades card)
+      Sphere/
+        Sphere.tsx           Reusable colored sphere with eyes that follow the pointer
+        Sphere.css           Sphere shading, float animation, and eye styles
   hooks/
     useCopyFeedback.ts       Copies text via copyText and exposes "Copied!" feedback state
     useMouseFollow.ts        Tracks the pointer relative to an element (normalized offset)
@@ -65,7 +65,7 @@ cloudflare.config.ts         Cloudflare Worker / assets config
 
 ```tsx
 import { useState } from "react";
-import ColorPicker from "./components/ColorPicker";
+import ColorPicker from "./components/ColorPickerCard/ColorPicker/ColorPicker";
 
 function Example() {
   const [color, setColor] = useState("#7c3aed");

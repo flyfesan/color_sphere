@@ -1,4 +1,4 @@
-import ColorPicker from "../ColorPicker/ColorPicker";
+import ColorPicker from "./ColorPicker/ColorPicker";
 import "./ColorPickerCard.css";
 
 export interface ColorPickerCardProps {

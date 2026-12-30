@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from "react";
-import { useCopyFeedback } from "../../hooks/useCopyFeedback";
-import { formatHsl, formatRgb, normalizeHex } from "../../lib/color";
-import ColorSphere from "../ColorSphere/ColorSphere";
+import { useCopyFeedback } from "../../../hooks/useCopyFeedback";
+import { formatHsl, formatRgb, normalizeHex } from "../../../lib/color";
+import ColorSphere from "./ColorSphere/ColorSphere";
 import "./ColorPicker.css";
 
 const DEFAULT_SWATCHES = [

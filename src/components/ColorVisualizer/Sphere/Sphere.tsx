@@ -1,5 +1,5 @@
 import { useRef, type CSSProperties } from "react";
-import { useMouseFollow } from "../../hooks/useMouseFollow";
+import { useMouseFollow } from "../../../hooks/useMouseFollow";
 import "./Sphere.css";
 
 export interface SphereProps {

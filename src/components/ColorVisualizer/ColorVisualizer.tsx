@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { useCopyFeedback } from "../../hooks/useCopyFeedback";
 import { buildRamp } from "../../lib/color";
-import ColorHarmony from "../ColorHarmony/ColorHarmony";
-import Sphere from "../Sphere/Sphere";
+import ColorHarmony from "./ColorHarmony/ColorHarmony";
+import Sphere from "./Sphere/Sphere";
 import "./ColorVisualizer.css";
 
 export interface ColorVisualizerProps {
