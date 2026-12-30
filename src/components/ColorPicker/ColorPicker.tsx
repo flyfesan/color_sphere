@@ -1,69 +1,70 @@
-import { useState, type ChangeEvent } from 'react'
-import { formatHsl, formatRgb, normalizeHex } from '../../lib/color'
-import ColorSphere from '../ColorSphere/ColorSphere'
-import CopyButton from '../CopyButton/CopyButton'
-import './ColorPicker.css'
+import { useState, type ChangeEvent } from "react";
+import { formatHsl, formatRgb, normalizeHex } from "../../lib/color";
+import ColorSphere from "../ColorSphere/ColorSphere";
+import CopyButton from "../CopyButton/CopyButton";
+import "./ColorPicker.css";
 
 const DEFAULT_SWATCHES = [
-  '#ef4444',
-  '#f97316',
-  '#f59e0b',
-  '#22c55e',
-  '#14b8a6',
-  '#3b82f6',
-  '#6366f1',
-  '#7c3aed',
-  '#d946ef',
-  '#ec4899',
-]
+  "#ef4444",
+  "#f97316",
+  "#f59e0b",
+  "#22c55e",
+  "#14b8a6",
+  "#3b82f6",
+  "#6366f1",
+  "#7c3aed",
+  "#d946ef",
+  "#ec4899",
+];
 
 export interface ColorPickerProps {
   /** Current color as a hex string (`#rgb` or `#rrggbb`). */
-  color: string
+  color: string;
   /** Called with a normalized lowercase `#rrggbb` value. */
-  onChange?: (hex: string) => void
+  onChange?: (hex: string) => void;
   /** Preset hex colors shown at the bottom; pass `[]` to hide. */
-  swatches?: readonly string[]
+  swatches?: readonly string[];
   /** Accessible name for the component group. */
-  label?: string
+  label?: string;
 }
 
 export default function ColorPicker({
   color,
   onChange,
   swatches = DEFAULT_SWATCHES,
-  label = 'Color picker',
+  label = "Color picker",
 }: ColorPickerProps) {
-  const hex = normalizeHex(color) ?? '#000000'
+  const hex = normalizeHex(color) ?? "#000000";
 
-  const [hexDraft, setHexDraft] = useState(hex)
-  const [draftSource, setDraftSource] = useState(hex)
+  const [hexDraft, setHexDraft] = useState(hex);
+  const [draftSource, setDraftSource] = useState(hex);
 
   // When the color changes from outside the hex field (globe, swatches,
   // parent), reset the field to match. Adjusting state during render avoids
   // an extra effect pass; React re-renders immediately before committing.
   if (draftSource !== hex) {
-    setDraftSource(hex)
-    setHexDraft(hex)
+    setDraftSource(hex);
+    setHexDraft(hex);
   }
 
   const handleHexChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const raw = event.target.value
-    setHexDraft(raw)
+    const raw = event.target.value;
+    setHexDraft(raw);
 
-    const normalized = normalizeHex(raw)
+    const normalized = normalizeHex(raw);
     if (normalized && normalized !== hex) {
-      onChange?.(normalized)
+      onChange?.(normalized);
     }
-  }
+  };
 
   const handleHexBlur = () => {
-    setHexDraft(hex)
-  }
+    setHexDraft(hex);
+  };
 
-  const hexIsValid = normalizeHex(hexDraft) !== null
+  const hexIsValid = normalizeHex(hexDraft) !== null;
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: a fieldset needs a visible legend and form semantics; group is the right role for the picker controls.
     <div className="color-picker" role="group" aria-label={label}>
       <ColorSphere color={hex} onChange={onChange} />
 
@@ -84,11 +85,11 @@ export default function ColorPicker({
             onChange={handleHexChange}
             onBlur={handleHexBlur}
             onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.currentTarget.blur()
-              } else if (event.key === 'Escape') {
-                setHexDraft(hex)
-                event.currentTarget.blur()
+              if (event.key === "Enter") {
+                event.currentTarget.blur();
+              } else if (event.key === "Escape") {
+                setHexDraft(hex);
+                event.currentTarget.blur();
               }
             }}
             placeholder="#7c3aed"
@@ -119,9 +120,9 @@ export default function ColorPicker({
           <span className="cp-label">Presets</span>
           <div className="cp-swatch-list">
             {swatches.map((swatch) => {
-              const normalized = normalizeHex(swatch)
-              if (!normalized) return null
-              const isActive = normalized === hex
+              const normalized = normalizeHex(swatch);
+              if (!normalized) return null;
+              const isActive = normalized === hex;
 
               return (
                 <button
@@ -134,11 +135,11 @@ export default function ColorPicker({
                   title={normalized}
                   onClick={() => onChange?.(normalized)}
                 />
-              )
+              );
             })}
           </div>
         </div>
       )}
     </div>
-  )
+  );
 }

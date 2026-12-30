@@ -24,7 +24,14 @@ function App({ initialTheme = "light" }: AppProps) {
   // The whole tint visualizer (orb, glow, tints & shades, harmony) is derived
   // from `tintColor`, so every part stays in sync when a tint, shade, or
   // harmony color is previewed or when the picker resets the visualizer.
-  const ramp = useMemo(() => buildRamp(tintColor), [tintColor]);
+  const ramp = useMemo(
+    () =>
+      buildRamp(tintColor).map((hex, index) => ({
+        hex,
+        key: `${hex}-${index}`,
+      })),
+    [tintColor],
+  );
 
   const handlePickerChange = (next: string) => {
     const normalized = normalizeHex(next);
@@ -117,14 +124,15 @@ function App({ initialTheme = "light" }: AppProps) {
                 </button>
               </span>
             </div>
+            {/* biome-ignore lint/a11y/useSemanticElements: a fieldset needs a visible legend and form semantics; group is the right role for this swatch toolbar. */}
             <div
               className="ramp"
               role="group"
               aria-label="Tints and shades of the preview color"
             >
-              {ramp.map((hex, index) => (
+              {ramp.map(({ hex, key }) => (
                 <button
-                  key={`${hex}-${index}`}
+                  key={key}
                   type="button"
                   className="ramp-swatch"
                   style={{ background: hex }}

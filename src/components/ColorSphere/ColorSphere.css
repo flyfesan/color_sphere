@@ -6,7 +6,7 @@
 
 /* Soft halo tinted with the selected color, sitting behind the canvas. */
 .cp-globe::before {
-  content: '';
+  content: "";
   position: absolute;
   z-index: -1;
   inset: 12% 14%;

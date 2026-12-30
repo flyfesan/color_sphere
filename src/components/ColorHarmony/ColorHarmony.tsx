@@ -1,33 +1,33 @@
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useState } from "react";
 import {
   HARMONY_SCHEMES,
   getHarmony,
   normalizeHex,
   type HarmonyId,
-} from '../../lib/color'
-import './ColorHarmony.css'
+} from "../../lib/color";
+import "./ColorHarmony.css";
 
 export interface ColorHarmonyProps {
   /** Base color the harmony is built around (the tint visualizer color). */
-  color: string
+  color: string;
   /** Called with the hex of a clicked harmony color. */
-  onSelect?: (hex: string) => void
+  onSelect?: (hex: string) => void;
   /** Scheme selected on first render. */
-  defaultScheme?: HarmonyId
+  defaultScheme?: HarmonyId;
 }
 
 export default function ColorHarmony({
   color,
   onSelect,
-  defaultScheme = 'complementary',
+  defaultScheme = "complementary",
 }: ColorHarmonyProps) {
-  const headingId = useId()
-  const [schemeId, setSchemeId] = useState<HarmonyId>(defaultScheme)
+  const headingId = useId();
+  const [schemeId, setSchemeId] = useState<HarmonyId>(defaultScheme);
   const { scheme, colors } = useMemo(
     () => getHarmony(color, schemeId),
     [color, schemeId],
-  )
-  const baseHex = normalizeHex(color) ?? '#000000'
+  );
+  const baseHex = normalizeHex(color) ?? "#000000";
 
   return (
     <section className="color-harmony" aria-labelledby={headingId}>
@@ -96,5 +96,5 @@ export default function ColorHarmony({
         ))}
       </div>
     </section>
-  )
+  );
 }

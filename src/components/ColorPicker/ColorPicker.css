@@ -63,17 +63,13 @@
   outline: none;
   background: var(--surface, #fff);
   border-color: var(--accent, #6366f1);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #6366f1) 22%, transparent);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--accent, #6366f1) 22%, transparent);
 }
 
-.cp-hex-input[aria-invalid='true'] {
+.cp-hex-input[aria-invalid="true"] {
   border-color: #ef4444;
   box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
-}
-
-.cp-swatch:focus-visible {
-  outline: 2px solid var(--accent, #6366f1);
-  outline-offset: 2px;
 }
 
 /* ---------- RGB / HSL readout ---------- */
@@ -148,10 +144,15 @@
   transform: translateY(-2px) scale(1.06);
 }
 
-.cp-swatch[aria-pressed='true'] {
+.cp-swatch[aria-pressed="true"] {
   box-shadow:
     0 0 0 2px var(--surface, #fff),
     0 0 0 4px var(--text-strong, #18181b);
+}
+
+.cp-swatch:focus-visible {
+  outline: 2px solid var(--accent, #6366f1);
+  outline-offset: 2px;
 }
 
 @media (max-width: 420px) {
@@ -172,6 +173,7 @@
   .color-picker *,
   .color-picker *::before,
   .color-picker *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced-motion override must beat component transition rules regardless of specificity. */
     transition: none !important;
   }
 

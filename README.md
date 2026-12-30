@@ -13,7 +13,10 @@ npm run dev        # start the dev server
 npm run build      # type-check, then production build
 npm run preview    # preview the production build
 npm run typecheck  # type-check with tsc (strict)
-npm run lint       # lint with oxlint
+npm run lint       # lint JS/TS, CSS, and JSON with Biome
+npm run lint:fix   # apply safe Biome fixes
+npm run format     # format with Prettier
+npm run format:check  # verify formatting without writing
 ```
 
 The codebase is strict TypeScript (`tsconfig.json`): `vite build` runs
@@ -51,22 +54,22 @@ cloudflare.config.ts         Cloudflare Worker / assets config
 ## The `ColorPicker` component
 
 ```tsx
-import { useState } from 'react'
-import ColorPicker from './components/ColorPicker'
+import { useState } from "react";
+import ColorPicker from "./components/ColorPicker";
 
 function Example() {
-  const [color, setColor] = useState('#7c3aed')
+  const [color, setColor] = useState("#7c3aed");
 
-  return <ColorPicker color={color} onChange={setColor} />
+  return <ColorPicker color={color} onChange={setColor} />;
 }
 ```
 
-| Prop       | Type                       | Default          | Description                                               |
-| ---------- | -------------------------- | ---------------- | --------------------------------------------------------- |
-| `color`    | `string`                   | –                | Current color as a hex string (`#rgb` or `#rrggbb`).      |
-| `onChange` | `(hex: string) => void`    | –                | Called with a normalized lowercase `#rrggbb` value.       |
-| `swatches` | `readonly string[]`        | 10 presets       | Preset hex colors shown at the bottom; pass `[]` to hide. |
-| `label`    | `string`                   | `'Color picker'` | Accessible name for the component group.                  |
+| Prop       | Type                    | Default          | Description                                               |
+| ---------- | ----------------------- | ---------------- | --------------------------------------------------------- |
+| `color`    | `string`                | –                | Current color as a hex string (`#rgb` or `#rrggbb`).      |
+| `onChange` | `(hex: string) => void` | –                | Called with a normalized lowercase `#rrggbb` value.       |
+| `swatches` | `readonly string[]`     | 10 presets       | Preset hex colors shown at the bottom; pass `[]` to hide. |
+| `label`    | `string`                | `'Color picker'` | Accessible name for the component group.                  |
 
 The prop interfaces (`ColorPickerProps`, `ColorSphereProps`,
 `ColorHarmonyProps`) and the color/harmony types (`Rgb`, `Hsl`, `HarmonyId`,
