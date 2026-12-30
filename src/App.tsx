@@ -2,6 +2,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 import ColorHarmony from "./components/ColorHarmony/ColorHarmony";
 import ColorPicker from "./components/ColorPicker/ColorPicker";
 import CopyButton from "./components/CopyButton/CopyButton";
+import Sphere from "./components/Sphere/Sphere";
 import { buildRamp, normalizeHex } from "./lib/color";
 import { applyTheme, type Theme } from "./lib/theme";
 import "./App.css";
@@ -104,7 +105,7 @@ function App({ initialTheme = "light" }: AppProps) {
       <main id="top" className="home">
         <section className="showcase" aria-labelledby="page-title">
           <div className="orb-stage">
-            <div className="orb" aria-hidden="true" />
+            <Sphere color={tintColor} />
             <div className="orb-shadow" aria-hidden="true" />
           </div>
 

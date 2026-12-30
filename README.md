@@ -44,6 +44,11 @@ src/
     CopyButton/
       CopyButton.tsx         Copy-to-clipboard button with "Copied!" feedback
       CopyButton.css         Shared copy button styles
+    Sphere/
+      Sphere.tsx             Reusable colored sphere with eyes that follow the pointer
+      Sphere.css             Sphere shading, float animation, and eye styles
+  hooks/
+    useMouseFollow.ts        Tracks the pointer relative to an element (normalized offset)
   lib/
     color.ts                 Hex / RGB / HSL conversions, harmony schemes, ramps
     clipboard.ts             Clipboard helper using navigator.clipboard.writeText()
@@ -111,6 +116,24 @@ harmony and the tints & shades ramp are both derived from the tint visualizer
 color, so previewing a tint, shade, or harmony color recomputes both around it.
 None of these change the picker color, globe, or hex field, so the whole flow
 stays one-way: picker → visualizer.
+
+### Preview sphere (`Sphere`)
+
+A reusable colored sphere with a pair of simple eyes that look toward the
+pointer, driven by the `useMouseFollow` hook (`src/hooks/useMouseFollow.ts`).
+Pass any CSS color as `color`; omit `label` for decorative use.
+
+| Prop            | Type      | Default   | Description                                             |
+| --------------- | --------- | --------- | ------------------------------------------------------- |
+| `color`         | `string`  | `#7c3aed` | Sphere color as any CSS color value.                    |
+| `followPointer` | `boolean` | `true`    | Whether the eyes track the pointer.                     |
+| `label`         | `string`  | –         | Accessible name; when omitted the sphere is decorative. |
+| `className`     | `string`  | –         | Extra classes for layout or sizing overrides.           |
+
+`useMouseFollow(ref, { enabled, reach })` returns a normalized `{ x, y }`
+offset (-1…1 per axis) pointing from the element's center toward the pointer,
+listening to pointer events (mouse, pen, and touch) and resetting when the
+pointer leaves the window.
 
 ### Tint visualizer (preview sphere & ramp)
 

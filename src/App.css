@@ -182,34 +182,6 @@
   transition: border-color 0.25s ease;
 }
 
-.orb {
-  position: relative;
-  z-index: 1;
-  width: clamp(150px, 17vw, 196px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background:
-    radial-gradient(
-      circle at 32% 26%,
-      rgba(255, 255, 255, 0.95) 0%,
-      rgba(255, 255, 255, 0.5) 9%,
-      rgba(255, 255, 255, 0) 34%
-    ),
-    radial-gradient(
-      circle at 36% 32%,
-      color-mix(in srgb, var(--color) 86%, #fff) 0%,
-      var(--color) 44%,
-      color-mix(in srgb, var(--color) 64%, #000) 78%,
-      color-mix(in srgb, var(--color) 36%, #000) 100%
-    );
-  box-shadow:
-    0 34px 54px -24px color-mix(in srgb, var(--color) 80%, transparent),
-    0 0 90px -8px color-mix(in srgb, var(--color) 42%, transparent),
-    inset -14px -20px 36px rgba(0, 0, 0, 0.3),
-    inset 8px 10px 24px rgba(255, 255, 255, 0.14);
-  animation: orb-float 7s ease-in-out infinite;
-}
-
 .orb-shadow {
   position: absolute;
   bottom: 12%;
@@ -222,17 +194,6 @@
   filter: blur(14px);
   transform: translateX(-50%);
   animation: orb-shadow-pulse 7s ease-in-out infinite;
-}
-
-@keyframes orb-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-12px);
-  }
 }
 
 @keyframes orb-shadow-pulse {
@@ -489,17 +450,12 @@
     height: clamp(210px, 48vw, 270px);
   }
 
-  .orb {
-    width: clamp(140px, 32vw, 180px);
-  }
-
   .orb-stage::before {
     width: clamp(200px, 44vw, 250px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orb,
   .orb-shadow {
     animation: none;
   }
