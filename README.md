@@ -29,6 +29,7 @@ src/
   App.tsx                    Home page (preview sphere, tints & shades, picker card)
   App.css                    Home page layout and styles
   main.tsx                   React entry point
+  svg.tsx                    Named SVG icon components (SunIcon, MoonIcon, ChevronDownIcon)
   vite-env.d.ts              Vite client types (CSS imports, etc.)
   index.css                  Global theme tokens (data-theme light/dark)
   components/
