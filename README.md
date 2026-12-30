@@ -26,13 +26,19 @@ The codebase is strict TypeScript (`tsconfig.json`): `vite build` runs
 
 ```
 src/
-  App.tsx                    Home page (preview sphere, tints & shades, picker card)
-  App.css                    Home page layout and styles
+  App.tsx                    Home page shell: state, theme toggle, and two-column layout
+  App.css                    Home page shell, header, footer, and layout styles
   main.tsx                   React entry point
   svg.tsx                    Named SVG icon components (SunIcon, MoonIcon, ChevronDownIcon)
   vite-env.d.ts              Vite client types (CSS imports, etc.)
   index.css                  Global theme tokens (data-theme light/dark)
   components/
+    ColorPickerCard/
+      ColorPickerCard.tsx    Left column card: heading + ColorPicker
+      ColorPickerCard.css    Picker card styles
+    ColorVisualizer/
+      ColorVisualizer.tsx    Right column: Sphere, tints & shades ramp, preview hex, ColorHarmony
+      ColorVisualizer.css    Visualizer layout, ramp, and orb stage styles
     ColorPicker/
       ColorPicker.tsx        Color picker: globe + hex input, copy, readouts, presets
       ColorPicker.css        Picker controls styles (includes container queries)
@@ -80,6 +86,15 @@ function Example() {
 The prop interfaces (`ColorPickerProps`, `ColorSphereProps`,
 `ColorHarmonyProps`) and the color/harmony types (`Rgb`, `Hsl`, `HarmonyId`,
 `HarmonyScheme`, `HarmonyResult`, ...) are exported from their modules.
+
+### Page layout components
+
+- `ColorPickerCard` — the left column card. Takes `color` and `onChange`, and
+  renders the card heading plus `ColorPicker`.
+- `ColorVisualizer` — the right column visualizer. Takes `pickerColor`,
+  `tintColor`, and `onTintSelect`, and composes `Sphere`, the tints & shades
+  ramp, the preview hex readout (`CopyButton`), and `ColorHarmony`. Everything
+  is derived from `tintColor`.
 
 ### Color globe (`ColorSphere`)
 
