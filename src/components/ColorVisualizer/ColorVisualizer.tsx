@@ -1,7 +1,7 @@
 import { useMemo } from "react";
+import { useCopyFeedback } from "../../hooks/useCopyFeedback";
 import { buildRamp } from "../../lib/color";
 import ColorHarmony from "../ColorHarmony/ColorHarmony";
-import CopyButton from "../CopyButton/CopyButton";
 import Sphere from "../Sphere/Sphere";
 import "./ColorVisualizer.css";
 
@@ -30,6 +30,7 @@ export default function ColorVisualizer({
       })),
     [tintColor],
   );
+  const { copied, copy } = useCopyFeedback(tintColor);
 
   return (
     <section className="showcase" aria-label="Color visualizer">
@@ -84,11 +85,15 @@ export default function ColorVisualizer({
             <span className="tint-label">Preview hex</span>
             <code className="tint-hex">{tintColor}</code>
           </span>
-          <CopyButton
-            text={tintColor}
+          <button
+            type="button"
             className="tint-copy"
-            ariaLabel="Copy tint hex"
-          />
+            aria-label="Copy tint hex"
+            aria-live="polite"
+            onClick={() => void copy(tintColor)}
+          >
+            {copied ? "Copied!" : "Copy"}
+          </button>
         </div>
 
         <ColorHarmony color={tintColor} onSelect={onTintSelect} />

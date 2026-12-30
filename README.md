@@ -48,13 +48,11 @@ src/
     ColorSphere/
       ColorSphere.tsx        3D color globe (canvas software renderer, no 3D library)
       ColorSphere.css        Globe styles
-    CopyButton/
-      CopyButton.tsx         Copy-to-clipboard button with "Copied!" feedback
-      CopyButton.css         Shared copy button styles
     Sphere/
       Sphere.tsx             Reusable colored sphere with eyes that follow the pointer
       Sphere.css             Sphere shading, float animation, and eye styles
   hooks/
+    useCopyFeedback.ts       Copies text via copyText and exposes "Copied!" feedback state
     useMouseFollow.ts        Tracks the pointer relative to an element (normalized offset)
   lib/
     color.ts                 Hex / RGB / HSL conversions, harmony schemes, ramps
@@ -93,7 +91,7 @@ The prop interfaces (`ColorPickerProps`, `ColorSphereProps`,
   renders the card heading plus `ColorPicker`.
 - `ColorVisualizer` — the right column visualizer. Takes `pickerColor`,
   `tintColor`, and `onTintSelect`, and composes `Sphere`, the tints & shades
-  ramp, the preview hex readout (`CopyButton`), and `ColorHarmony`. Everything
+  ramp, the preview hex readout (copy button), and `ColorHarmony`. Everything
   is derived from `tintColor`.
 
 ### Color globe (`ColorSphere`)

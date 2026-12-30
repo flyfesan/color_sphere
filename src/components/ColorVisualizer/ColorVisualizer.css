@@ -205,6 +205,36 @@
   color: var(--text-strong);
 }
 
+.tint-copy {
+  flex: none;
+  min-width: 86px;
+  height: 44px;
+  padding: 0 16px;
+  font: 600 14px/1 var(--sans, system-ui, sans-serif);
+  color: var(--text-strong, #18181b);
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.tint-copy:hover {
+  background: var(--surface-2, #f4f4f5);
+}
+
+.tint-copy:active {
+  transform: scale(0.97);
+}
+
+.tint-copy:focus-visible {
+  outline: 2px solid var(--accent, #6366f1);
+  outline-offset: 2px;
+}
+
 .tint-readout .tint-copy {
   flex: none;
   min-width: 72px;
@@ -240,10 +270,12 @@
 
   .orb-stage::before,
   .tint-chip,
+  .tint-copy,
   .tint-reset {
     transition: none;
   }
 
+  .tint-copy:active,
   .tint-reset:active:not(:disabled) {
     transform: none;
   }

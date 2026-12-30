@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from "react";
+import { useCopyFeedback } from "../../hooks/useCopyFeedback";
 import { formatHsl, formatRgb, normalizeHex } from "../../lib/color";
 import ColorSphere from "../ColorSphere/ColorSphere";
-import CopyButton from "../CopyButton/CopyButton";
 import "./ColorPicker.css";
 
 const DEFAULT_SWATCHES = [
@@ -35,6 +35,7 @@ export default function ColorPicker({
   label = "Color picker",
 }: ColorPickerProps) {
   const hex = normalizeHex(color) ?? "#000000";
+  const { copied, copy } = useCopyFeedback(hex);
 
   const [hexDraft, setHexDraft] = useState(hex);
   const [draftSource, setDraftSource] = useState(hex);
@@ -101,7 +102,14 @@ export default function ColorPicker({
           />
         </label>
 
-        <CopyButton text={hex} className="cp-copy" />
+        <button
+          type="button"
+          className="cp-copy"
+          aria-live="polite"
+          onClick={() => void copy(hex)}
+        >
+          {copied ? "Copied!" : "Copy"}
+        </button>
       </div>
 
       <dl className="cp-values">
